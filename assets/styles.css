@@ -13,7 +13,7 @@
 
 * { box-sizing: border-box; }
 
-html { scroll-behavior: smooth; }
+html { scroll-behavior: smooth; scroll-padding-block-start: 5rem; }
 
 body {
   margin: 0;
@@ -138,15 +138,21 @@ bdi, [dir="ltr"] { unicode-bidi: isolate; }
 [dir="rtl"] .document-section, [dir="rtl"] .hero { text-align: start; }
 
 @media (max-width: 54rem) {
+  html { scroll-padding-block-start: 8rem; }
   .header-inner { align-items: flex-start; flex-direction: column; }
   .nav-wrap { width: 100%; align-items: flex-start; justify-content: space-between; }
   .card-grid { grid-template-columns: 1fr; }
 }
 
 @media (max-width: 34rem) {
+  html { scroll-padding-block-start: 11.5rem; }
   .nav-wrap { flex-direction: column; }
   .site-nav { gap: 0.65rem; }
   .page-shell { padding-block-start: 2rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
 }
 
 @media print {

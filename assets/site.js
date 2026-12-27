@@ -3,6 +3,7 @@ const panels = [...document.querySelectorAll('[data-lang-panel]')];
 const switches = [...document.querySelectorAll('[data-language-switch]')];
 const localizedCopy = [...document.querySelectorAll('[data-copy-ar][data-copy-en]')];
 const localizedLabels = [...document.querySelectorAll('[data-label-ar][data-label-en]')];
+const localLinks = [...document.querySelectorAll('a[href^="/SummitQuizLegal/"]')];
 
 function setLanguage(language, updateUrl = false) {
   const selected = supportedLanguages.has(language) ? language : 'ar';
@@ -19,11 +20,20 @@ function setLanguage(language, updateUrl = false) {
   for (const element of localizedLabels) {
     element.setAttribute('aria-label', selected === 'en' ? element.dataset.labelEn : element.dataset.labelAr);
   }
+  for (const link of localLinks) {
+    const url = new URL(link.href);
+    if (selected === 'en') url.searchParams.set('lang', selected);
+    else url.searchParams.delete('lang');
+    link.href = `${url.pathname}${url.search}${url.hash}`;
+  }
 
   if (updateUrl) {
     const url = new URL(window.location.href);
     if (selected === 'ar') url.searchParams.delete('lang');
     else url.searchParams.set('lang', selected);
+    if (url.hash === '#delete-account-ar' || url.hash === '#delete-account-en') {
+      url.hash = `delete-account-${selected}`;
+    }
     window.history.replaceState(null, '', url);
   }
 }
@@ -33,4 +43,8 @@ for (const control of switches) {
 }
 
 const requestedLanguage = new URL(window.location.href).searchParams.get('lang');
-setLanguage(requestedLanguage ?? 'ar');
+const deletionTarget = /^#delete-account-(ar|en)$/.exec(window.location.hash);
+setLanguage(deletionTarget?.[1] ?? requestedLanguage ?? 'ar');
+if (deletionTarget) {
+  document.getElementById(deletionTarget[0].slice(1))?.scrollIntoView?.({ behavior: 'instant' });
+}
